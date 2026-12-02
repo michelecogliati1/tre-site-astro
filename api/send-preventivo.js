@@ -79,16 +79,37 @@ function buildConfermaCliente({ esc, nome, eventoText, dataFormattata, servizioT
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Solo tema chiaro: i client che rispettano questi segnali non applicano la dark mode -->
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
   <title>Abbiamo ricevuto la tua richiesta</title>
+  <style>
+    :root { color-scheme: light only; supported-color-schemes: light only; }
+    /* Apple Mail / iOS e client che applicano la media query: stessi colori del tema chiaro */
+    @media (prefers-color-scheme: dark) {
+      body, .bg-page { background-color: #FFF5ED !important; }
+      .bg-white { background-color: #FFFFFF !important; }
+      .bg-orange { background-color: #F4773A !important; }
+      .bg-dark { background-color: #333333 !important; }
+      .bg-note { background-color: #FFF5ED !important; }
+      .txt-dark, .txt-dark p, .txt-dark td, .txt-dark h1, .txt-dark strong { color: #333333 !important; }
+    }
+    /* Outlook.com / Outlook app: blocca la sovrascrittura dei colori */
+    [data-ogsc] .txt-dark, [data-ogsc] .txt-dark p, [data-ogsc] .txt-dark h1, [data-ogsc] .txt-dark strong { color: #333333 !important; }
+    [data-ogsb] .bg-page { background-color: #FFF5ED !important; }
+    [data-ogsb] .bg-white { background-color: #FFFFFF !important; }
+    [data-ogsb] .bg-orange { background-color: #F4773A !important; }
+    [data-ogsb] .bg-dark { background-color: #333333 !important; }
+  </style>
 </head>
-<body style="margin:0;padding:0;background:#FFF5ED;font-family:Arial,Helvetica,sans-serif;color:#333333;">
+<body class="bg-page" bgcolor="#FFF5ED" style="margin:0;padding:0;background:#FFF5ED;font-family:Arial,Helvetica,sans-serif;color:#333333;color-scheme:light only;">
   <div style="display:none;max-height:0;overflow:hidden;">Grazie ${esc(nome)}, la tua richiesta di preventivo è arrivata: ti rispondiamo al più presto.</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF5ED;">
+  <table role="presentation" class="bg-page" bgcolor="#FFF5ED" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FFF5ED;background-image:linear-gradient(#FFF5ED,#FFF5ED);">
     <tr>
       <td align="center" style="padding:24px 12px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:12px;overflow:hidden;">
+        <table role="presentation" class="bg-white txt-dark" bgcolor="#FFFFFF" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#FFFFFF;background-image:linear-gradient(#FFFFFF,#FFFFFF);color:#333333;border-radius:12px;overflow:hidden;">
           <tr>
-            <td align="center" style="background:#F4773A;padding:28px 24px;">
+            <td align="center" class="bg-orange" bgcolor="#F4773A" style="background-color:#F4773A;background-image:linear-gradient(#F4773A,#F4773A);padding:28px 24px;">
               <img src="${SITE_URL}/img/brand/favicon-192x192.png" width="72" height="72" alt="TRE Grill + Pizzeria" style="display:block;border:0;border-radius:12px;">
               <div style="margin-top:12px;font-size:13px;letter-spacing:2px;color:#FFE0CC;text-transform:uppercase;">TRE Grill + Pizzeria · Merate</div>
             </td>
@@ -105,7 +126,7 @@ function buildConfermaCliente({ esc, nome, eventoText, dataFormattata, servizioT
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${riga('Evento', eventoText)}${riga('Data', dataFormattata)}${riga('Servizio', servizioText)}${riga('Partecipanti', partecipantiText)}
               </table>
               ${messaggio ? `
-              <div style="margin-top:16px;padding:14px 16px;background:#FFF5ED;border-left:4px solid #F4773A;border-radius:4px;font-size:14px;line-height:1.6;color:#555555;">
+              <div class="bg-note" style="margin-top:16px;padding:14px 16px;background-color:#FFF5ED;background-image:linear-gradient(#FFF5ED,#FFF5ED);border-left:4px solid #F4773A;border-radius:4px;font-size:14px;line-height:1.6;color:#555555;">
                 <div style="font-size:12px;color:#8A7F78;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Il tuo messaggio</div>
                 ${esc(messaggio).replace(/\n/g, '<br>')}
               </div>` : ''}
@@ -117,10 +138,10 @@ function buildConfermaCliente({ esc, nome, eventoText, dataFormattata, servizioT
               <table role="presentation" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="padding:0 8px 8px 0;">
-                    <a href="tel:+390399909913" style="display:inline-block;background:#F4773A;color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 20px;border-radius:8px;">Chiama 039 990 9913</a>
+                    <a href="tel:+390399909913" class="bg-orange" style="display:inline-block;background-color:#F4773A;background-image:linear-gradient(#F4773A,#F4773A);color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 20px;border-radius:8px;">Chiama 039 990 9913</a>
                   </td>
                   <td style="padding:0 0 8px 0;">
-                    <a href="https://wa.me/393517701704" style="display:inline-block;background:#25D366;color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 20px;border-radius:8px;">WhatsApp</a>
+                    <a href="https://wa.me/393517701704" style="display:inline-block;background-color:#25D366;background-image:linear-gradient(#25D366,#25D366);color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 20px;border-radius:8px;">WhatsApp</a>
                   </td>
                 </tr>
               </table>
@@ -132,7 +153,7 @@ function buildConfermaCliente({ esc, nome, eventoText, dataFormattata, servizioT
             </td>
           </tr>
           <tr>
-            <td align="center" style="background:#333333;padding:20px 24px;font-size:12px;line-height:1.6;color:#CCCCCC;">
+            <td align="center" class="bg-dark" bgcolor="#333333" style="background-color:#333333;background-image:linear-gradient(#333333,#333333);padding:20px 24px;font-size:12px;line-height:1.6;color:#CCCCCC;">
               <strong style="color:#FFFFFF;">TRE Grill + Pizzeria</strong><br>
               Via Statale, 44 · 23807 Merate (LC)<br>
               <a href="${SITE_URL}" style="color:#F7996B;text-decoration:none;">ristorantepizzeriatre.it</a><br>
