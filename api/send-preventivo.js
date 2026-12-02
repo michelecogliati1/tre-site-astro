@@ -61,6 +61,136 @@ function isRetryable(status) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const SITE_URL = 'https://www.ristorantepizzeriatre.it';
+
+/**
+ * Email di conferma al cliente: "abbiamo ricevuto la tua richiesta".
+ * HTML inline (niente template Brevo), tabelle e stili inline per Gmail/Outlook.
+ */
+function buildConfermaCliente({ esc, nome, eventoText, dataFormattata, servizioText, partecipantiText, messaggio }) {
+  const riga = (label, value) => `
+              <tr>
+                <td style="padding:10px 0;border-bottom:1px solid #F1E4DA;font-size:14px;color:#8A7F78;width:45%;">${label}</td>
+                <td style="padding:10px 0;border-bottom:1px solid #F1E4DA;font-size:15px;color:#333333;font-weight:bold;">${esc(value)}</td>
+              </tr>`;
+
+  const html = `<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abbiamo ricevuto la tua richiesta</title>
+</head>
+<body style="margin:0;padding:0;background:#FFF5ED;font-family:Arial,Helvetica,sans-serif;color:#333333;">
+  <div style="display:none;max-height:0;overflow:hidden;">Grazie ${esc(nome)}, la tua richiesta di preventivo è arrivata: ti rispondiamo al più presto.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF5ED;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:12px;overflow:hidden;">
+          <tr>
+            <td align="center" style="background:#F4773A;padding:28px 24px;">
+              <img src="${SITE_URL}/img/brand/favicon-192x192.png" width="72" height="72" alt="TRE Grill + Pizzeria" style="display:block;border:0;border-radius:12px;">
+              <div style="margin-top:12px;font-size:13px;letter-spacing:2px;color:#FFE0CC;text-transform:uppercase;">TRE Grill + Pizzeria · Merate</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px 28px 8px;">
+              <h1 style="margin:0 0 16px;font-size:24px;line-height:1.3;color:#333333;">Grazie ${esc(nome)}, abbiamo ricevuto la tua richiesta!</h1>
+              <p style="margin:0 0 12px;font-size:16px;line-height:1.6;">Ci occupiamo noi del resto: il nostro staff sta già guardando i dettagli e ti contatterà <strong>al più presto</strong> con una proposta su misura.</p>
+              <p style="margin:0;font-size:16px;line-height:1.6;">Ecco un riepilogo di quello che ci hai inviato:</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 28px 8px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${riga('Evento', eventoText)}${riga('Data', dataFormattata)}${riga('Servizio', servizioText)}${riga('Partecipanti', partecipantiText)}
+              </table>
+              ${messaggio ? `
+              <div style="margin-top:16px;padding:14px 16px;background:#FFF5ED;border-left:4px solid #F4773A;border-radius:4px;font-size:14px;line-height:1.6;color:#555555;">
+                <div style="font-size:12px;color:#8A7F78;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Il tuo messaggio</div>
+                ${esc(messaggio).replace(/\n/g, '<br>')}
+              </div>` : ''}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px 28px 8px;">
+              <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Hai bisogno di aggiungere qualcosa o hai fretta? Rispondi a questa email oppure contattaci direttamente:</p>
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="padding:0 8px 8px 0;">
+                    <a href="tel:+390399909913" style="display:inline-block;background:#F4773A;color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 20px;border-radius:8px;">Chiama 039 990 9913</a>
+                  </td>
+                  <td style="padding:0 0 8px 0;">
+                    <a href="https://wa.me/393517701704" style="display:inline-block;background:#25D366;color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 20px;border-radius:8px;">WhatsApp</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px 28px 32px;font-size:15px;line-height:1.6;">
+              A presto,<br><strong>lo staff del TRE</strong>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="background:#333333;padding:20px 24px;font-size:12px;line-height:1.6;color:#CCCCCC;">
+              <strong style="color:#FFFFFF;">TRE Grill + Pizzeria</strong><br>
+              Via Statale, 44 · 23807 Merate (LC)<br>
+              <a href="${SITE_URL}" style="color:#F7996B;text-decoration:none;">ristorantepizzeriatre.it</a><br>
+              <span style="color:#999999;">Ricevi questa email perché hai inviato una richiesta di preventivo dal nostro sito.</span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const text = `Grazie ${nome}, abbiamo ricevuto la tua richiesta di preventivo!
+
+Il nostro staff ti contatterà al più presto con una proposta su misura.
+
+RIEPILOGO
+- Evento: ${eventoText}
+- Data: ${dataFormattata}
+- Servizio: ${servizioText}
+- Partecipanti: ${partecipantiText}
+${messaggio ? `\nIl tuo messaggio:\n${messaggio}\n` : ''}
+Per aggiungere qualcosa rispondi a questa email, chiamaci al 039 990 9913 o scrivici su WhatsApp: https://wa.me/393517701704
+
+A presto,
+lo staff del TRE
+TRE Grill + Pizzeria - Via Statale, 44 - 23807 Merate (LC)
+${SITE_URL}`;
+
+  return { html, text };
+}
+
+/**
+ * Invia la conferma al cliente. Best effort: un errore qui viene solo loggato,
+ * la richiesta allo staff e' gia' partita e il form deve risultare inviato.
+ */
+async function inviaConfermaCliente({ apiKey, sender, replyTo, to, subject, html, text }) {
+  try {
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'accept': 'application/json', 'api-key': apiKey, 'content-type': 'application/json' },
+      body: JSON.stringify({ sender, to: [to], replyTo, subject, htmlContent: html, textContent: text, tags: ['conferma-preventivo'] })
+    });
+    if (!r.ok) {
+      const body = await r.json().catch(() => null);
+      console.error(`[preventivo] Conferma cliente NON inviata | status=${r.status} | code=${classifyBrevoError(r.status, body)} | message=${body && body.message}`);
+      return false;
+    }
+    const result = await r.json().catch(() => ({}));
+    console.log(`[preventivo] Conferma cliente inviata | messageId=${result.messageId}`);
+    return true;
+  } catch (err) {
+    console.error('[preventivo] Conferma cliente NON inviata | errore di rete:', err.message);
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
   const startedAt = Date.now();
 
@@ -339,10 +469,32 @@ Richiesta inviata dal sito web ristorantepizzeriatre.it
         const result = await brevoResponse.json();
         console.log(`[preventivo] OK in ${Date.now() - startedAt}ms | tentativo ${tentativo} | evento=${data.evento} | destinatari=${destinatari.length} | messageId=${result.messageId}`);
 
+        // Conferma al cliente (non blocca l'esito del form)
+        const senderEmail = process.env.BREVO_SENDER_EMAIL || DEFAULT_SENDER_EMAIL;
+        const conferma = buildConfermaCliente({
+          esc,
+          nome: String(data.nome).trim(),
+          eventoText,
+          dataFormattata,
+          servizioText,
+          partecipantiText,
+          messaggio: data.messaggio ? String(data.messaggio).trim() : ''
+        });
+        const confermaInviata = await inviaConfermaCliente({
+          apiKey,
+          sender: { name: 'TRE Grill + Pizzeria', email: senderEmail },
+          replyTo: { email: senderEmail, name: 'TRE Grill + Pizzeria' },
+          to: { email: String(data.email).trim(), name: `${data.nome} ${data.cognome}` },
+          subject: `Abbiamo ricevuto la tua richiesta di preventivo – ${eventoText}`,
+          html: conferma.html,
+          text: conferma.text
+        });
+
         return res.status(200).json({
           success: true,
           messageId: result.messageId,
-          evento: data.evento
+          evento: data.evento,
+          confermaInviata
         });
       }
 
