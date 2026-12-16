@@ -27,6 +27,16 @@ const seoData = {
       
     </div>
   </section>
+
+  <script is:inline>
+    // Dal popup del footer: conta la richiesta una volta sola. Nel dataLayer solo la fonte, mai dati personali.
+    (function () {
+      var fonte = sessionStorage.getItem('iscrizione-cene');
+      if (!fonte) return;
+      sessionStorage.removeItem('iscrizione-cene');
+      (window.dataLayer = window.dataLayer || []).push({ event: 'iscrizione_cene_richiesta', fonte: fonte });
+    })();
+  </script>
 </Layout>
 
 <style>

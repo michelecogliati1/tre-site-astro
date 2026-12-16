@@ -1,3 +1,6 @@
+---
+import PopupAnteprime from './PopupAnteprime.astro';
+---
 <!-- Footer -->
     <footer id="main-footer">
         <!-- Newsletter CTA Section -->
@@ -7,7 +10,7 @@
                     <h2>Ricevi le Nostre Novità in Anteprima</h2>
                     <p>Iscriviti alla nostra newsletter per ricevere in anteprima cene a tema, piatti fuori lista e
                         offerte speciali</p>
-                    <a href="/cene-a-tema/#newsletter-cene" class="btn btn-primary">Iscriviti Ora</a>
+                    <a href="/cene-a-tema/#newsletter-cene" class="btn btn-primary" data-apri-anteprime>Iscriviti Ora</a>
                 </div>
             </div>
         </section>
@@ -129,3 +132,5 @@
         </div>
 
     </footer>
+
+<PopupAnteprime />

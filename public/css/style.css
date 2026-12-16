@@ -3196,3 +3196,93 @@ body:has(.sticky-cta-bottom.visible) #main-footer {
     line-height: 30px;
   }
 }
+
+/* ===== POPUP ANTEPRIME (footer «Iscriviti Ora», src/components/PopupAnteprime.astro) ===== */
+/* Stesso popup del sito del Ristorante Passone v2, con colori e font del TRE.
+   Grigi, bordo dei campi e rosso degli errori sono quelli del modulo in /cene-a-tema/. */
+html.anteprime-aperto { overflow: hidden; }
+
+.anteprime-popup {
+  width: min(720px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 2rem 2rem 1.75rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--bg-white);
+  color: var(--text-dark);
+  font-family: var(--font-main);
+  letter-spacing: 0.08em;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.anteprime-popup::backdrop { background: rgba(0, 0, 0, 0.75); }
+
+.anteprime-popup__chiudi {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+.anteprime-popup__chiudi:hover,
+.anteprime-popup__chiudi:focus-visible { background: var(--bg-light-orange); color: var(--primary-color); }
+
+.anteprime-popup__logo { width: 90px; height: auto; margin: 0 auto 0.75rem; }
+.anteprime-popup__titolo { font-size: 32px; line-height: 38px; text-align: center; }
+.anteprime-popup__sotto { margin: 0.75rem auto 0; max-width: 560px; font-size: 18px; line-height: 1.4; text-align: center; }
+
+.anteprime-modulo { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid var(--primary-pale); display: flex; flex-direction: column; gap: 1.25rem; font-size: 18px; }
+.anteprime-modulo__griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+
+.anteprime-campo { display: flex; flex-direction: column; gap: 0.375rem; }
+.anteprime-campo label,
+.anteprime-modulo__preferenze legend { font-weight: 600; font-size: 16px; }
+.anteprime-campo input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background: var(--bg-white);
+  color: var(--text-dark);
+  font-family: inherit;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+.anteprime-campo input:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(244, 119, 58, 0.15); }
+.anteprime-campo input[aria-invalid="true"] { border-color: #661d1d; }
+.anteprime-campo__errore { display: none; font-size: 15px; color: #661d1d; }
+.anteprime-campo__errore--visibile { display: block; }
+
+.anteprime-modulo__preferenze { border: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.anteprime-modulo__preferenze legend { margin-bottom: 0.5rem; }
+.anteprime-scelta { display: flex; gap: 0.75rem; align-items: flex-start; min-height: 32px; cursor: pointer; line-height: 1.35; }
+.anteprime-scelta input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--primary-color); cursor: pointer; }
+.anteprime-scelta__nota { font-weight: 500; opacity: 0.75; }
+.anteprime-scelta--privacy { font-size: 15px; padding: 1rem; border-radius: 8px; background: var(--bg-light); }
+.anteprime-scelta--privacy a,
+.anteprime-modulo__avviso a { color: var(--primary-color); text-decoration: underline; }
+
+.anteprime-modulo__invio { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.anteprime-modulo__invio p { flex: 1 1 240px; font-size: 15px; opacity: 0.75; }
+.anteprime-modulo__invio .btn:disabled { opacity: 0.7; cursor: progress; }
+.anteprime-modulo__trappola { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.anteprime-modulo__avviso { padding: 1rem 1.25rem; border-left: 3px solid var(--primary-color); border-radius: 8px; background: var(--bg-light-orange); display: flex; flex-direction: column; gap: 0.5rem; font-size: 16px; }
+.anteprime-modulo__avviso[hidden] { display: none; }
+
+@media (max-width: 768px) {
+  .anteprime-popup { padding: 1.5rem 1.25rem 1.25rem; }
+  .anteprime-popup__titolo { font-size: 26px; line-height: 32px; padding: 0 2rem; }
+  .anteprime-popup__sotto { font-size: 16px; }
+  .anteprime-modulo__griglia { grid-template-columns: 1fr; }
+  .anteprime-modulo__invio .btn { width: 100%; }
+}

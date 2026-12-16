@@ -17,16 +17,66 @@ const seoData = {
   canonical={seoData.canonical}
 >
   <!-- Hero Thank You -->
+  <!-- Arrivano qui sia il modulo Brevo di /cene-a-tema/ (dopo la conferma) sia il link
+       dell'email del popup del footer, con il codice dopo il «#»: in quel caso la conferma
+       la fa lo script qui sotto con api/conferma-iscrizione.js. -->
   <section class="hero-thankyou">
     <div class="container hero-thankyou-content">
-      <h1>Iscrizione Confermata!</h1>
-      <p>
+      <h1 data-conferma-titolo>Iscrizione Confermata!</h1>
+      <p data-conferma-testo>
         Grazie per esserti iscritto! Riceverai in anteprima le informazioni sulle<br />
         nostre cene a tema e sulle offerte speciali.
       </p>
-      <a href="/#scopri-menu" class="btn btn-primary">Esplora il Menù</a>
+      <a href="/#scopri-menu" class="btn btn-primary" data-conferma-bottone>Esplora il Menù</a>
     </div>
   </section>
+
+  <script is:inline>
+    (function () {
+      var m = /[#&]t=([A-Za-z0-9_-]+)/.exec(location.hash);
+      var codice = m ? m[1] : sessionStorage.getItem('iscrizione-codice');
+      if (!codice) return;
+      // Il codice esce subito dalla barra degli indirizzi; resta solo per il «Riprova» di questa scheda
+      if (m) {
+        sessionStorage.setItem('iscrizione-codice', codice);
+        history.replaceState(null, '', location.pathname);
+      }
+      var titolo = document.querySelector('[data-conferma-titolo]');
+      var testo = document.querySelector('[data-conferma-testo]');
+      var bottone = document.querySelector('[data-conferma-bottone]');
+      var STATI = {
+        attesa: ['Conferma in corso…', 'Un attimo: stiamo registrando la tua iscrizione.'],
+        ok: ['Iscrizione Confermata!', 'Grazie! Riceverai in anteprima le informazioni sulle nostre cene a tema e sulle offerte speciali.'],
+        scaduto: ['Il link è scaduto', 'Il link di conferma vale 7 giorni. Iscriviti di nuovo dal fondo della pagina: ti mandiamo un link nuovo.'],
+        'non-valido': ['Il link non è valido', 'Il link non è completo o è stato modificato. Iscriviti di nuovo dal fondo della pagina: ti mandiamo un link nuovo.'],
+        errore: ['Non siamo riusciti a confermare', 'Riprova tra qualche minuto. Se non funziona, chiamaci al +39 039 990 9913.'],
+      };
+      function stato(s) {
+        titolo.textContent = STATI[s][0];
+        testo.textContent = STATI[s][1];
+        bottone.style.display = s === 'attesa' ? 'none' : '';
+        if (s === 'errore') {
+          bottone.textContent = 'Riprova';
+          bottone.setAttribute('href', location.pathname);
+        }
+      }
+      stato('attesa');
+      fetch('/api/conferma-iscrizione', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codice: codice }) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'brevo' }; }); })
+        .then(function (j) {
+          if (j.ok) {
+            sessionStorage.removeItem('iscrizione-codice');
+            stato('ok');
+            // Nel dataLayer solo la fonte, mai dati personali
+            (window.dataLayer = window.dataLayer || []).push({ event: 'iscrizione_cene_confermata', fonte: j.fonte || 'sito' });
+            return;
+          }
+          if (j.errore === 'scaduto' || j.errore === 'non-valido') sessionStorage.removeItem('iscrizione-codice');
+          stato(j.errore === 'scaduto' ? 'scaduto' : j.errore === 'non-valido' ? 'non-valido' : 'errore');
+        })
+        .catch(function () { stato('errore'); });
+    })();
+  </script>
 </Layout>
 
 <style>
