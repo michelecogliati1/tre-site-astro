@@ -50,8 +50,9 @@ export default async function handler(req, res) {
   }
 
   const iscrizione = { nome, cognome, email, whatsapp, preferenze, fonte: leggiFonte(d.fonte), creata: Date.now() };
-  const link = `${origine(req)}/iscrizione-cene-a-tema/#t=${cifra(iscrizione)}`;
-  const m = emailConferma(iscrizione, link);
+  const sito = origine(req);
+  const link = `${sito}/iscrizione-cene-a-tema/#t=${cifra(iscrizione)}`;
+  const m = emailConferma(iscrizione, link, sito);
   const mittente = variabile('BREVO_SENDER_EMAIL') || 'info@ristorantepizzeriatre.it';
 
   try {

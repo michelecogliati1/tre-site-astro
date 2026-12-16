@@ -4,10 +4,12 @@
  * Endpoint: POST /api/conferma-iscrizione
  * Arriva dalla pagina /iscrizione-cene-a-tema/ con il codice del link. Se il codice è
  * nostro e non è scaduto, il contatto entra in Brevo nella lista BREVO_LISTA_CENE (o si
- * aggiorna, se c'era già). Confermare due volte non fa danni. Flusso: api/_iscrizione.js.
+ * aggiorna, se c'era già) e riceve l'email «Iscrizione confermata». Confermare due volte non fa
+ * danni (al più arriva una seconda email di benvenuto). Flusso: api/_iscrizione.js.
  */
 import {
-  PREFERENZE, VALIDITA_MS, chiamaBrevo, configurato, decifra, leggiCorpo, listaAnteprime, rispondi, testo,
+  PREFERENZE, VALIDITA_MS, chiamaBrevo, configurato, decifra, emailBenvenuto, leggiCorpo, listaAnteprime,
+  origine, rispondi, testo, variabile,
 } from './_iscrizione.js';
 
 export default async function handler(req, res) {
@@ -59,10 +61,31 @@ export default async function handler(req, res) {
       console.error('[conferma-iscrizione] Brevo', r.status, (await r.text()).slice(0, 300));
       return rispondi(res, 502, { ok: false, errore: 'brevo' });
     }
+    await inviaBenvenuto(i, origine(req));
     return rispondi(res, 200, { ok: true, fonte: i.fonte });
   } catch (err) {
     console.error('[conferma-iscrizione] rete', err);
     return rispondi(res, 502, { ok: false, errore: 'brevo' });
+  }
+}
+
+/** Email «Iscrizione confermata». Se non parte si scrive nel log: l'iscrizione resta valida. */
+async function inviaBenvenuto(i, sito) {
+  const m = emailBenvenuto(i, sito);
+  const mittente = variabile('BREVO_SENDER_EMAIL') || 'info@ristorantepizzeriatre.it';
+  try {
+    const r = await chiamaBrevo('/smtp/email', {
+      sender: { name: 'TRE Grill + Pizzeria', email: mittente },
+      to: [{ email: i.email, name: `${i.nome} ${i.cognome}` }],
+      replyTo: { email: mittente, name: 'TRE Grill + Pizzeria' },
+      subject: m.oggetto,
+      htmlContent: m.html,
+      textContent: m.testo,
+      tags: ['iscrizione-anteprime-benvenuto', `fonte-${i.fonte}`],
+    });
+    if (!r.ok) console.error('[conferma-iscrizione] email di benvenuto', r.status, (await r.text()).slice(0, 300));
+  } catch (err) {
+    console.error('[conferma-iscrizione] email di benvenuto, rete', err);
   }
 }
 

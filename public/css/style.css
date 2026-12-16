@@ -3286,3 +3286,19 @@ html.anteprime-aperto { overflow: hidden; }
   .anteprime-modulo__griglia { grid-template-columns: 1fr; }
   .anteprime-modulo__invio .btn { width: 100%; }
 }
+.anteprime-obbligatorio { color: var(--primary-color); font-weight: 700; }
+/* Il modulo dentro la pagina /cene-a-tema/ (#newsletter-cene): stessa scheda del popup, su fondo chiaro */
+.anteprime-scheda {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 2.5rem 2rem;
+  background: var(--bg-white);
+  color: var(--text-dark);
+  border: 1px solid #eee;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+@media (max-width: 768px) {
+  .anteprime-scheda { padding: 1.75rem 1.25rem 1.5rem; }
+  .anteprime-scheda .anteprime-popup__titolo { padding: 0; }
+}

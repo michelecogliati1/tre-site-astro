@@ -5,7 +5,7 @@
 // l'email, /iscrizione-cene-a-tema/#t=… conferma con api/conferma-iscrizione.js.
 // Sulla pagina Cene a tema c'è già il modulo (#newsletter-cene): il bottone porta lì.
 // Senza JavaScript il bottone resta un link a /cene-a-tema/#newsletter-cene.
-import { PREFERENZE } from '../../api/_iscrizione.js';
+import ModuloAnteprime from './ModuloAnteprime.astro';
 const id = 'anteprime-popup';
 ---
 <dialog class="anteprime-popup" id={id} aria-labelledby={`${id}-titolo`} data-popup-anteprime>
@@ -16,61 +16,7 @@ const id = 'anteprime-popup';
   <h2 class="anteprime-popup__titolo" id={`${id}-titolo`}>Novità in anteprima dal TRE</h2>
   <p class="anteprime-popup__sotto">Scegli cosa ricevere: cene a tema, piatti fuori lista, menù delle feste e idee regalo, via email e WhatsApp.</p>
 
-  <form class="anteprime-modulo" data-iscrizione data-fonte="piede" novalidate>
-    <div class="anteprime-modulo__griglia">
-      <div class="anteprime-campo">
-        <label for={`${id}-nome`}>Nome</label>
-        <input id={`${id}-nome`} name="nome" type="text" autocomplete="given-name" maxlength="60" required />
-        <p class="anteprime-campo__errore" data-errore="nome">Scrivi il tuo nome.</p>
-      </div>
-      <div class="anteprime-campo">
-        <label for={`${id}-cognome`}>Cognome</label>
-        <input id={`${id}-cognome`} name="cognome" type="text" autocomplete="family-name" maxlength="60" required />
-        <p class="anteprime-campo__errore" data-errore="cognome">Scrivi il tuo cognome.</p>
-      </div>
-      <div class="anteprime-campo">
-        <label for={`${id}-email`}>Email</label>
-        <input id={`${id}-email`} name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required />
-        <p class="anteprime-campo__errore" data-errore="email">Controlla l’indirizzo email.</p>
-      </div>
-      <div class="anteprime-campo">
-        <label for={`${id}-whatsapp`}>Cellulare WhatsApp</label>
-        <input id={`${id}-whatsapp`} name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="351 123 4567" required />
-        <p class="anteprime-campo__errore" data-errore="whatsapp">Scrivi un cellulare, anche con il prefisso +39.</p>
-      </div>
-    </div>
-
-    <fieldset class="anteprime-modulo__preferenze">
-      <legend>Cosa vuoi ricevere</legend>
-      {PREFERENZE.map((p) => (
-        <label class="anteprime-scelta">
-          <input type="checkbox" name="preferenze" value={p.attributo} />
-          <span><strong>{p.etichetta}</strong> <span class="anteprime-scelta__nota">· {p.nota}</span></span>
-        </label>
-      ))}
-      <p class="anteprime-campo__errore" data-errore="preferenze">Scegli almeno un argomento.</p>
-    </fieldset>
-
-    <label class="anteprime-scelta anteprime-scelta--privacy">
-      <input type="checkbox" name="privacy" required />
-      <span>Ho letto l’<a href="/privacy-policy/" target="_blank" rel="noopener">informativa privacy</a> e accetto di ricevere le anteprime per email e WhatsApp. Posso cancellarmi quando voglio.</span>
-    </label>
-    <p class="anteprime-campo__errore" data-errore="privacy">Serve il consenso per poterti scrivere.</p>
-
-    <!-- Trappola per i programmi automatici: le persone non la vedono -->
-    <div class="anteprime-modulo__trappola" aria-hidden="true">
-      <label>Sito web <input type="text" name="sito-web" tabindex="-1" autocomplete="off" /></label>
-    </div>
-
-    <div class="anteprime-modulo__invio">
-      <button class="btn btn-primary" type="submit">Iscriviti</button>
-      <p>Ti mandiamo un’email per confermare: senza conferma non ti scriviamo.</p>
-    </div>
-    <div class="anteprime-modulo__avviso" data-avviso role="alert" hidden>
-      <p data-avviso-testo></p>
-      <p>Puoi anche chiamarci al <a href="tel:+390399909913">+39 039 990 9913</a> o scriverci su <a href="https://wa.me/393517701704" target="_blank" rel="noopener">WhatsApp</a>.</p>
-    </div>
-  </form>
+  <ModuloAnteprime fonte="piede" id="anteprime-popup-modulo" />
 </dialog>
 
 <script is:inline>
@@ -91,71 +37,6 @@ const id = 'anteprime-popup';
       e.preventDefault();
       d.showModal();
       document.documentElement.classList.add('anteprime-aperto');
-    });
-
-    // ── Modulo ──
-    var MESSAGGI = {
-      'non-configurato': 'Le iscrizioni non sono ancora attive su questo sito.',
-      invio: 'Non siamo riusciti a mandarti l’email di conferma. Riprova tra qualche minuto.',
-      campi: 'Controlla i campi segnati.',
-      rete: 'Sembra che la connessione si sia interrotta. Riprova.',
-    };
-    var form = d.querySelector('[data-iscrizione]');
-    var bottone = form.querySelector('button[type=submit]');
-    var avviso = form.querySelector('[data-avviso]');
-
-    function segna(campi) {
-      form.querySelectorAll('[data-errore]').forEach(function (e) {
-        var errato = campi.indexOf(e.dataset.errore) !== -1;
-        e.classList.toggle('anteprime-campo__errore--visibile', errato);
-        var input = form.querySelector('[name="' + e.dataset.errore + '"]');
-        if (input && input.type !== 'checkbox') input.setAttribute('aria-invalid', errato ? 'true' : 'false');
-      });
-      var primo = campi.length && form.querySelector('[name="' + campi[0] + '"]');
-      if (primo) primo.focus();
-    }
-    function mostra(chiave) {
-      avviso.querySelector('[data-avviso-testo]').textContent = MESSAGGI[chiave] || MESSAGGI.invio;
-      avviso.hidden = false;
-    }
-
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      avviso.hidden = true;
-      var f = form.elements;
-      var preferenze = {};
-      form.querySelectorAll('[name=preferenze]').forEach(function (c) { preferenze[c.value] = c.checked; });
-      var dati = {
-        nome: f.nome.value, cognome: f.cognome.value, email: f.email.value, whatsapp: f.whatsapp.value,
-        preferenze: preferenze, privacy: f.privacy.checked, 'sito-web': f['sito-web'].value, fonte: form.dataset.fonte,
-      };
-      // Controllo nel browser, lo stesso del server
-      var campi = [];
-      if (!dati.nome.trim()) campi.push('nome');
-      if (!dati.cognome.trim()) campi.push('cognome');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(dati.email.trim())) campi.push('email');
-      if (dati.whatsapp.replace(/\D/g, '').length < 9) campi.push('whatsapp');
-      if (!Object.keys(preferenze).some(function (k) { return preferenze[k]; })) campi.push('preferenze');
-      if (!dati.privacy) campi.push('privacy');
-      segna(campi);
-      if (campi.length) return;
-
-      bottone.disabled = true;
-      bottone.textContent = 'Invio in corso…';
-      fetch('/api/iscrizione', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati) })
-        .then(function (r) { return r.json().catch(function () { return { ok: false, errore: 'invio' }; }); })
-        .then(function (j) {
-          if (j.ok) {
-            // Il segno fa contare la richiesta una volta sola nella pagina «controlla l'email»
-            sessionStorage.setItem('iscrizione-cene', form.dataset.fonte);
-            location.href = '/conferma-iscrizione-cene/';
-            return;
-          }
-          if (j.errore === 'campi' && j.campi) segna(j.campi);
-          mostra(j.errore);
-        })
-        .catch(function () { mostra('rete'); })
-        .finally(function () { bottone.disabled = false; bottone.textContent = 'Iscriviti'; });
     });
   })();
 </script>

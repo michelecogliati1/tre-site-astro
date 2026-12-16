@@ -146,18 +146,33 @@ export function rispondi(res, status, body) {
   return res.status(status).json(body);
 }
 
-// ─── Email «conferma la tua iscrizione» ───
-// Colori del TRE scritti in chiaro (nelle email non esistono variabili CSS); Arial al posto di
-// Rajdhani. Arancione solo sul pulsante, con il testo bianco. Fondo chiaro anche con il tema scuro.
+// ─── Email ───
+// Due email, stessa grafica: «Conferma la tua iscrizione» (col link) e, dopo il clic,
+// «Iscrizione confermata». Colori del TRE scritti in chiaro (nelle email non esistono variabili
+// CSS); Arial al posto di Rajdhani. Arancione solo sul pulsante e sul filetto, testo bianco sul
+// pulsante. Fondo chiaro anche con il tema scuro: «color-scheme: light only», regole per Outlook.com
+// e colori ripetuti in bgcolor. Logo in PNG dal sito (public/img/brand/tre-logo-email.png, copia
+// dell'asset «TRE - Logo Esteso - Verticale - Colore Standard» della libreria Brevo), su fondo bianco.
 const esc = (v) =>
   String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-export function emailConferma(i, link) {
-  const scelte = PREFERENZE.filter((p) => i.preferenze.includes(p.attributo));
-  const elenco = scelte
+function elencoScelte(i) {
+  return PREFERENZE.filter((p) => i.preferenze.includes(p.attributo));
+}
+function elencoHtml(i) {
+  return elencoScelte(i)
     .map((p) => `<li style="margin:0 0 6px">${esc(p.etichetta)} <span class="tenue" style="color:#666666">· ${esc(p.nota)}</span></li>`)
     .join('');
-  const html = `<!doctype html><html lang="it" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+}
+function bottone(href, etichetta) {
+  return `<a href="${esc(href)}" class="bottone" style="display:inline-block;padding:14px 28px;border-radius:4px;background-color:#F4773A;color:#FFFFFF;font:700 16px Arial,Helvetica,sans-serif;letter-spacing:.06em;text-decoration:none">${esc(etichetta)}</a>`;
+}
+const piede = `TRE Grill + Pizzeria · ${CONTATTI.via}, ${CONTATTI.citta} · ${CONTATTI.telefono}`;
+
+/** La pagina intera: logo, titolo, filetto arancione, righe del corpo (già in HTML), piede. */
+function involucro(sito, titolo, righe) {
+  const riga = (r) => `<tr><td class="${r.classe || 'testo'}" style="padding:${r.padding || '16px 28px 0'};font:${r.font || '16px/1.6 Arial,Helvetica,sans-serif'};color:${r.classe === 'tenue' ? '#666666' : '#333333'}">${r.html}</td></tr>`;
+  return `<!doctype html><html lang="it" style="color-scheme:light only"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <style>
 :root{color-scheme:light only;supported-color-schemes:light only}
@@ -169,36 +184,58 @@ body,.sfondo{background-color:#F9FAFA!important}
 <body class="sfondo" bgcolor="#F9FAFA" style="margin:0;padding:0;background-color:#F9FAFA">
 <table role="presentation" class="sfondo" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F9FAFA" style="background-color:#F9FAFA"><tr><td style="padding:24px 12px">
 <table role="presentation" class="carta" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="max-width:560px;width:100%;margin:0 auto;background-color:#FFFFFF;border:1px solid #EEEEEE;border-radius:8px">
-<tr><td class="testo" style="padding:32px 28px 8px;font:600 13px Arial,Helvetica,sans-serif;letter-spacing:.12em;color:#333333">TRE GRILL + PIZZERIA · MERATE</td></tr>
-<tr><td class="testo" style="padding:4px 28px 8px;font:600 26px/1.25 Arial,Helvetica,sans-serif;color:#333333">Conferma la tua iscrizione</td></tr>
-<tr><td style="padding:8px 28px 0"><div style="border-bottom:2px solid #F4773A;width:56px;line-height:0;font-size:0">&nbsp;</div></td></tr>
-<tr><td class="testo" style="padding:20px 28px 8px;font:16px/1.6 Arial,Helvetica,sans-serif;color:#333333">
-  Ciao ${esc(i.nome)}, grazie dell’iscrizione. Manca un passo: tocca il pulsante qui sotto per confermare che questo indirizzo è tuo.
+<tr><td class="carta" bgcolor="#FFFFFF" align="center" style="padding:32px 28px 4px;background-color:#FFFFFF">
+  <img src="${esc(sito)}/img/brand/tre-logo-email.png" width="120" height="120" alt="TRE Grill + Pizzeria" style="display:block;border:0;margin:0 auto">
 </td></tr>
-<tr><td style="padding:16px 28px 8px">
-  <a href="${esc(link)}" class="bottone" style="display:inline-block;padding:14px 28px;border-radius:4px;background-color:#F4773A;color:#FFFFFF;font:700 16px Arial,Helvetica,sans-serif;letter-spacing:.06em;text-decoration:none">Confermo l’iscrizione</a>
-</td></tr>
-<tr><td class="testo" style="padding:16px 28px 0;font:15px/1.6 Arial,Helvetica,sans-serif;color:#333333">
-  Riceverai per email e su WhatsApp:<ul style="margin:10px 0 0;padding-left:20px">${elenco}</ul>
-</td></tr>
-<tr><td class="tenue" style="padding:20px 28px;font:14px/1.6 Arial,Helvetica,sans-serif;color:#666666">
-  Il link vale 7 giorni. Se non hai chiesto tu l’iscrizione, ignora questa email: senza conferma non ti scriveremo.
-</td></tr>
-<tr><td class="tenue" style="padding:16px 28px;border-top:1px solid #EEEEEE;font:12px/1.5 Arial,Helvetica,sans-serif;color:#666666">
-  TRE Grill + Pizzeria · ${esc(CONTATTI.via)}, ${esc(CONTATTI.citta)} · ${esc(CONTATTI.telefono)}
-</td></tr>
+<tr><td class="testo" align="center" style="padding:20px 28px 8px;font:600 26px/1.25 Arial,Helvetica,sans-serif;color:#333333">${esc(titolo)}</td></tr>
+<tr><td align="center" style="padding:6px 28px 4px"><div style="border-bottom:2px solid #F4773A;width:56px;line-height:0;font-size:0">&nbsp;</div></td></tr>
+${righe.map(riga).join('\n')}
+<tr><td class="tenue" style="padding:16px 28px;border-top:1px solid #EEEEEE;font:12px/1.5 Arial,Helvetica,sans-serif;color:#666666">${esc(piede)}</td></tr>
 </table>
 </td></tr></table></body></html>`;
+}
+
+/** Primo passo: il link per confermare. */
+export function emailConferma(i, link, sito) {
+  const html = involucro(sito, 'Conferma la tua iscrizione', [
+    { padding: '20px 28px 8px', html: `Ciao ${esc(i.nome)}, grazie dell’iscrizione. Manca un passo: tocca il pulsante qui sotto per confermare che questo indirizzo è tuo.` },
+    { padding: '16px 28px 8px', html: bottone(link, 'Confermo l’iscrizione') },
+    { font: '15px/1.6 Arial,Helvetica,sans-serif', html: `Riceverai per email e su WhatsApp:<ul style="margin:10px 0 0;padding-left:20px">${elencoHtml(i)}</ul>` },
+    { classe: 'tenue', padding: '20px 28px', font: '14px/1.6 Arial,Helvetica,sans-serif', html: 'Il link vale 7 giorni. Se non hai chiesto tu l’iscrizione, ignora questa email: senza conferma non ti scriveremo.' },
+  ]);
   const testo_ = [
     `Ciao ${i.nome}, grazie dell’iscrizione alle anteprime del TRE Grill + Pizzeria.`,
     '',
     'Per confermare apri questo link (vale 7 giorni):',
     link,
     '',
-    'Riceverai: ' + scelte.map((p) => p.etichetta).join(', ') + '.',
+    'Riceverai: ' + elencoScelte(i).map((p) => p.etichetta).join(', ') + '.',
     'Se non hai chiesto tu l’iscrizione, ignora questa email.',
     '',
-    `TRE Grill + Pizzeria · ${CONTATTI.via}, ${CONTATTI.citta} · ${CONTATTI.telefono}`,
+    piede,
   ].join('\n');
   return { oggetto: 'Conferma la tua iscrizione alle anteprime del TRE', html, testo: testo_ };
+}
+
+/** Secondo passo: dopo il clic, la conferma che l'iscrizione è fatta. */
+export function emailBenvenuto(i, sito) {
+  const html = involucro(sito, 'Iscrizione confermata', [
+    { padding: '20px 28px 8px', html: `Ciao ${esc(i.nome)}, da oggi sei nella lista delle anteprime del TRE. Ti scriviamo noi, per email e su WhatsApp, appena c’è qualcosa di nuovo:` },
+    { font: '15px/1.6 Arial,Helvetica,sans-serif', html: `<ul style="margin:0;padding-left:20px">${elencoHtml(i)}</ul>` },
+    { padding: '20px 28px 8px', html: bottone(`${sito}/cene-a-tema/`, 'Guarda le cene a tema') },
+    { padding: '16px 28px 0', html: `Per prenotare chiamaci al <a href="tel:+390399909913" style="color:#333333;font-weight:700">${esc(CONTATTI.telefono)}</a> o scrivici su <a href="https://wa.me/393517701704" style="color:#333333;font-weight:700">WhatsApp</a>.` },
+    { classe: 'tenue', padding: '20px 28px', font: '14px/1.6 Arial,Helvetica,sans-serif', html: 'Puoi cancellarti quando vuoi: rispondi a questa email o usa il link in fondo alle nostre comunicazioni.' },
+  ]);
+  const testo_ = [
+    `Ciao ${i.nome}, da oggi sei nella lista delle anteprime del TRE Grill + Pizzeria.`,
+    '',
+    'Riceverai per email e su WhatsApp: ' + elencoScelte(i).map((p) => p.etichetta).join(', ') + '.',
+    `Le cene a tema: ${sito}/cene-a-tema/`,
+    `Per prenotare: ${CONTATTI.telefono} o WhatsApp https://wa.me/393517701704`,
+    '',
+    'Puoi cancellarti quando vuoi: rispondi a questa email o usa il link in fondo alle nostre comunicazioni.',
+    '',
+    piede,
+  ].join('\n');
+  return { oggetto: 'Iscrizione confermata: le anteprime del TRE', html, testo: testo_ };
 }
