@@ -430,6 +430,11 @@ const schemaOrg = {
             </div>
           </div>
 
+          <!-- Trappola per i programmi automatici: le persone non la vedono -->
+          <div class="preventivo-trappola" aria-hidden="true">
+            <label>Sito web <input type="text" id="preventivo-sito-web" name="sito-web" tabindex="-1" autocomplete="off" /></label>
+          </div>
+
           <div class="form-row form-submit">
             <button type="submit" class="btn btn-primary btn-submit">Richiedi Preventivo</button>
           </div>
@@ -467,6 +472,14 @@ const schemaOrg = {
 </Layout>
 
 <style>
+  .preventivo-trappola {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
   /* Hero Contatti - Con background-position: top per non tagliare la faccia */
   .hero-contatti {
     background-image:
@@ -1520,7 +1533,8 @@ const schemaOrg = {
           numeroDaDefinire: document.getElementById('numero-da-definire').checked,
           telefono: document.getElementById('telefono').value,
           email: document.getElementById('email').value,
-          messaggio: document.getElementById('messaggio').value
+          messaggio: document.getElementById('messaggio').value,
+          'sito-web': document.getElementById('preventivo-sito-web').value
         };
 
         // Determina la thank you page corretta in base all'evento

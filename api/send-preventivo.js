@@ -11,7 +11,12 @@
  *                          Se assente usa i destinatari di default qui sotto.
  *   BREVO_SENDER_EMAIL     indirizzo mittente (default: info@ristorantepizzeriatre.it)
  *   BREVO_SENDER_NAME      nome mittente (default: Sito Web TRE)
+ *
+ * ANTISPAM (api/_antispam.js): se il campo trappola è compilato la richiesta si scarta;
+ * se nome, cognome o messaggio sembrano lettere a caso arriva solo allo staff, con
+ * «[Sospetto spam]» nell'oggetto e senza conferma al mittente.
  */
+import { campiCasuali, trappolaCompilata } from './_antispam.js';
 
 // --- Default: identici al comportamento attuale, usati se le env var non ci sono ---
 const DEFAULT_RECIPIENTS = 'info@ristorantepizzeriatre.it|Ristorante Pizzeria TRE,michelecogliati1@gmail.com|Test Michele';
@@ -245,6 +250,12 @@ export default async function handler(req, res) {
     });
   }
 
+  // Campo trappola: si risponde come a un invio riuscito, senza mandare niente.
+  if (trappolaCompilata(data)) {
+    console.warn('[preventivo] Scartata: campo trappola compilato');
+    return res.status(200).json({ success: true });
+  }
+
   try {
     // --- Validazione campi obbligatori ---
     const mancanti = ['evento', 'servizio', 'nome', 'cognome', 'email']
@@ -321,7 +332,11 @@ export default async function handler(req, res) {
     const eventoText = eventiMap[data.evento] || data.evento;
     const servizioText = data.servizio === 'pranzo' ? 'Pranzo' : 'Cena';
 
-    const oggetto = `Richiesta Preventivo: ${eventoText} - ${dataFormattata} - ${servizioText} - ${partecipantiText} persone`;
+    const casuali = campiCasuali(data);
+    const sospetta = casuali.length > 0;
+    if (sospetta) console.warn('[preventivo] Sospetto spam, testo casuale in:', casuali.join(', '));
+
+    const oggetto = `${sospetta ? '[Sospetto spam] ' : ''}Richiesta Preventivo: ${eventoText} - ${dataFormattata} - ${servizioText} - ${partecipantiText} persone`;
 
     // Escape HTML per evitare che input utente rompa il markup dell'email
     const esc = (val) => String(val == null ? '' : val)
@@ -489,6 +504,16 @@ Richiesta inviata dal sito web ristorantepizzeriatre.it
       if (brevoResponse.ok) {
         const result = await brevoResponse.json();
         console.log(`[preventivo] OK in ${Date.now() - startedAt}ms | tentativo ${tentativo} | evento=${data.evento} | destinatari=${destinatari.length} | messageId=${result.messageId}`);
+
+        // Richiesta sospetta: l'indirizzo può essere di una persona estranea, non le si scrive.
+        if (sospetta) {
+          return res.status(200).json({
+            success: true,
+            messageId: result.messageId,
+            evento: data.evento,
+            confermaInviata: false
+          });
+        }
 
         // Conferma al cliente (non blocca l'esito del form)
         const senderEmail = process.env.BREVO_SENDER_EMAIL || DEFAULT_SENDER_EMAIL;
