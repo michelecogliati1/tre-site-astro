@@ -143,10 +143,10 @@ function buildConfermaCliente({ esc, nome, eventoText, dataFormattata, servizioT
               <table role="presentation" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="padding:0 8px 8px 0;">
-                    <a href="tel:+390399909913" class="bg-orange" style="display:inline-block;background-color:#F4773A;background-image:linear-gradient(#F4773A,#F4773A);color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 20px;border-radius:8px;">Chiama 039 990 9913</a>
+                    <a href="tel:+390399909913" class="bg-orange" style="display:inline-block;width:100px;text-align:center;background-color:#F4773A;background-image:linear-gradient(#F4773A,#F4773A);color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 20px;border-radius:8px;">Chiamaci</a>
                   </td>
                   <td style="padding:0 0 8px 0;">
-                    <a href="https://wa.me/393517701704" style="display:inline-block;background-color:#25D366;background-image:linear-gradient(#25D366,#25D366);color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 20px;border-radius:8px;">WhatsApp</a>
+                    <a href="https://wa.me/393517701704" style="display:inline-block;width:100px;text-align:center;background-color:#25D366;background-image:linear-gradient(#25D366,#25D366);color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 20px;border-radius:8px;">WhatsApp</a>
                   </td>
                 </tr>
               </table>
